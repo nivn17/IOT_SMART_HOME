@@ -13,12 +13,33 @@ Emulators (spot sensors, entry button, gate relay) → MQTT broker → Data Mana
                                                                    Main GUI
 ```
 
-| Type | Device | Topic | Payload |
-|---|---|---|---|
-| Sensor | Spot Sensor (×5) | `parking/spot/1..5` | `occupied` / `free` |
-| Input | Entry Button | `parking/entry/button` | `pressed` |
-| Actuator | Gate Relay | `parking/gate/cmd` → `parking/gate/status` | `open` / `close` |
-| — | Data Manager | `parking/alarm` | Info / Warning / Alarm |
+All topics start with the prefix `hit65348/parking/` (set in `mqtt_init.py`).
+
+| Type | Device | File | Topic | Payload |
+|---|---|---|---|---|
+| Sensor | Spot Sensor (×5) | `spot_sensor.py` | `spot/1..5` (retained) | `occupied` / `free` |
+| Input | Entry Button | `entry_button.py` | `entry/button` | `pressed` |
+| Actuator | Gate Relay | `gate_relay.py` | listens `gate/cmd`, reports `gate/status` (retained) | `open` / `close` → `open` / `closed` |
+| — | every device | `emulator_base.py` | `devices/<name>` (retained, Last Will) | `online` / `offline` |
+| — | Data Manager | *(next)* | `alarm` | Info / Warning / Alarm |
+
+## Files
+
+| File | Role |
+|---|---|
+| `mqtt_init.py` | broker settings + all topic names, shared by everything |
+| `emulator_base.py` | shared base: PyQt5 window + MQTT client, Last Will, auto-reconnect |
+| `spot_sensor.py` | emulator #1 — sensor |
+| `entry_button.py` | emulator #2 — input |
+| `gate_relay.py` | emulator #3 — actuator (auto-closes after 5 s) |
+| `start_emulators.bat` | opens all 7 emulator windows |
+
+## How to run
+
+```
+pip install -r requirements.txt
+start_emulators.bat
+```
 
 ## Rules
 
