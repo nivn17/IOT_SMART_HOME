@@ -8,9 +8,9 @@ everything in a database and raises warnings/alarms, and a GUI shows the live st
 ## Architecture
 
 ```
-Emulators (spot sensors, entry button, gate relay) → MQTT broker → Data Manager → SQLite DB
-                                                                        ↓
-                                                                   Main GUI
+Emulators (spot sensors, entry button, gate relay) ⇄ MQTT broker ⇄ Data Manager → SQLite DB
+                                                          ⇅                         ↓
+                                                      Main GUI  ←── DB history ─────┘
 ```
 
 All topics start with the prefix `hit65348/parking/` (set in `mqtt_init.py`).
@@ -35,14 +35,17 @@ All topics start with the prefix `hit65348/parking/` (set in `mqtt_init.py`).
 | `start_emulators.bat` | opens all 7 emulator windows |
 | `manager.py` | Data Manager: collects every message, stores it, decides on the gate, sends alerts |
 | `data_acq.py` | SQLite layer — table `messages(id, ts, topic, payload)` in `parking.db` |
+| `gui.py` | Main GUI: alert banner + status window, free counter, parking map, chart, devices, DB history, manual gate control |
+| `start_all.bat` | starts everything: emulators + manager + GUI |
 
 ## How to run
 
 ```
 pip install -r requirements.txt
-start_emulators.bat
-python manager.py
+start_all.bat
 ```
+
+Or one by one: `start_emulators.bat`, `python manager.py`, `python gui.py`.
 
 ## Demo scenarios
 
