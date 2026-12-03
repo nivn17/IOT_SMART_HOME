@@ -16,19 +16,11 @@ A subclass builds its widgets, then calls self.start_mqtt(), and may override:
 import random
 import sys
 
-import paho.mqtt.client as mqtt
 from PyQt5.QtCore import QObject, pyqtSignal
 from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
 import mqtt_init as cfg
-
-
-def new_client(client_id):
-    """Create a paho client that works with both paho-mqtt 1.x and 2.x."""
-    try:
-        return mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id, clean_session=True)
-    except AttributeError:          # paho-mqtt 1.x has no CallbackAPIVersion
-        return mqtt.Client(client_id, clean_session=True)
+from mqtt_init import new_client
 
 
 class _Bridge(QObject):
